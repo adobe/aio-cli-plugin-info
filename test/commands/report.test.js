@@ -14,8 +14,8 @@ const Command = require('../../src/commands/report')
 const { stdout } = require('stdout-stderr')
 const envinfo = require('envinfo')
 jest.mock('envinfo')
-jest.mock('open', () => jest.fn())
-const open = require('open')
+const open = jest.fn()
+jest.unstable_mockModule('open', () => ({ default: open }))
 
 test('exports', async () => {
   expect(typeof Command).toEqual('function')
