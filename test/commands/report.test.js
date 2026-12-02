@@ -93,6 +93,16 @@ describe('instance methods', () => {
       })
     })
 
+    test('warns if the browser cannot be opened', async () => {
+      command.argv = ['-f']
+      command.config = { runHook: jest.fn().mockResolvedValue({ successes: [], failures: [] }), pjson: { bugs: { url: 'some-link' } } }
+      command.warn = jest.fn()
+      open.mockRejectedValueOnce(new Error('spawn xdg-open ENOENT'))
+      await command.run()
+      expect(open).toHaveBeenCalled()
+      expect(command.warn).toHaveBeenCalledWith('Could not open browser: spawn xdg-open ENOENT')
+    })
+
     test('outputs error if cli package.json does not define a bugs.url', async () => {
       command.argv = []
       command.config = { runHook: jest.fn().mockResolvedValue({ successes: [], failures: [] }), pjson: { bugs: { } } }

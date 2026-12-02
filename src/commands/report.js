@@ -60,7 +60,11 @@ class ReportCommand extends Command {
       url = `${baseReportUrl}?body=${encodeURIComponent(issueBody)}&title=new+bug+report&labels=bug`
     }
     const { default: open } = await import('open')
-    open(url)
+    try {
+      await open(url)
+    } catch (e) {
+      this.warn(`Could not open browser: ${e.message}`)
+    }
   }
 }
 
