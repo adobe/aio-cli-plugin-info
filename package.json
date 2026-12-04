@@ -12,7 +12,7 @@
     "debug": "^4.3.3",
     "envinfo": "^7.5.0",
     "js-yaml": "^4.1.0",
-    "open": "^8.4.2",
+    "open": "^11.0.4",
     "proxy-from-env": "^1.1.0",
     "semver": "^7.3.7"
   },
@@ -52,7 +52,7 @@
   "main": "src/index.js",
   "scripts": {
     "lint": "eslint src test e2e",
-    "test": "jest --ci && npm run lint",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --ci && npm run lint",
     "prepack": "oclif manifest && oclif readme --no-aliases",
     "postpack": "rm -f oclif.manifest.json",
     "version": "oclif readme && git add README.md",

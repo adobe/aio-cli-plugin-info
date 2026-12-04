@@ -14,8 +14,8 @@ const Command = require('../../src/commands/report')
 const { stdout } = require('stdout-stderr')
 const envinfo = require('envinfo')
 jest.mock('envinfo')
-jest.mock('open', () => jest.fn())
-const open = require('open')
+const open = jest.fn()
+jest.unstable_mockModule('open', () => ({ default: open }))
 
 test('exports', async () => {
   expect(typeof Command).toEqual('function')
@@ -91,6 +91,16 @@ describe('instance methods', () => {
         expect(open).toHaveBeenCalled()
         expect(stdout.output).toMatch('')
       })
+    })
+
+    test('warns if the browser cannot be opened', async () => {
+      command.argv = ['-f']
+      command.config = { runHook: jest.fn().mockResolvedValue({ successes: [], failures: [] }), pjson: { bugs: { url: 'some-link' } } }
+      command.warn = jest.fn()
+      open.mockRejectedValueOnce(new Error('spawn xdg-open ENOENT'))
+      await command.run()
+      expect(open).toHaveBeenCalled()
+      expect(command.warn).toHaveBeenCalledWith('Could not open browser: spawn xdg-open ENOENT')
     })
 
     test('outputs error if cli package.json does not define a bugs.url', async () => {
